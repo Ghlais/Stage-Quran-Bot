@@ -4,7 +4,10 @@
 
 ## 🎥 شرح عملي للبوت ولوحة التحكم
 
-https://github.com/Ghlais/Stage-Quran-Bot/raw/main/assets/stage-quran-bot-demo.mp4
+
+https://github.com/user-attachments/assets/d4aafa9b-aeb5-4e8b-9fb7-979e64eb8cbb
+
+
 
 ## ✨ المميزات الرئيسية
 

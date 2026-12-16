@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a3a44">
+<title>لوحة تحكم إذاعة القرآن</title>
+<style>
+:root{
+  --bg:#e5eeeb; --bg2:#d6e4e0; --card:#fbfdfc; --ink:#0f2a2e; --muted:#587074; --line:#cbd9d5; --soft:#e2ece9;
+  --teal:#0e5c63; --teal-ink:#fff; --brass:#b9801f; --danger:#a63a2b; --shadow:0 1px 2px rgba(15,42,46,.06),0 8px 24px rgba(15,42,46,.06);
+  --gold:#e8b857; --gold-ink:#2a1c04;
+  --ui:"Readex Pro","Segoe UI",Tahoma,sans-serif; --serif:"Amiri","Traditional Arabic","Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#071a1e; --bg2:#0b2429; --card:#10292f; --ink:#e3efec; --muted:#8fb0b2; --line:#22454c; --soft:#173840;
+  --teal:#4fb8bd; --teal-ink:#05262a; --brass:#e0aa45; --danger:#f0907f; --shadow:0 8px 24px rgba(0,0,0,.25); color-scheme:dark;}}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg2),var(--bg) 280px) var(--bg);color:var(--ink);font:400 1rem/1.65 var(--ui)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+header{display:flex;align-items:center;gap:.7rem;max-width:1060px;margin:0 auto;padding:1rem 1.25rem .2rem}
+header svg{width:1.7rem;height:1.7rem;color:var(--brass);flex:none}
+header h1{margin:0;font:700 1.55rem var(--serif);flex:1;line-height:1.3}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px transparent;transition:.3s}
+.dot.on{background:#3fbf8f;box-shadow:0 0 0 4px rgba(63,191,143,.2)}
+.link{background:none;border:0;color:var(--muted);padding:.4rem .7rem;border-radius:.6rem}
+.link:hover{background:var(--soft)}
+main{max-width:1060px;margin:0 auto;padding:1rem 1.25rem 2.5rem;display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:880px){main{grid-template-columns:1.05fr .95fr;align-items:start}}
+section{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.25rem;box-shadow:var(--shadow)}
+section h2{margin:0 0 .9rem;font-size:1.05rem;font-weight:600}
+.stack{display:grid;gap:1.25rem}
+
+/* hero */
+.stage{position:relative;overflow:hidden;border:0;color:#fff;padding:1.9rem 1.4rem 1.6rem;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='white' stroke-opacity='.07'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E"),
+   radial-gradient(120% 90% at 100% 0%,#13707a 0%,transparent 60%),
+   linear-gradient(165deg,#0c4a54,#0a2f3a 70%);
+  box-shadow:0 12px 32px rgba(8,50,60,.35)}
+.status{display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.75);font-size:.9rem;min-height:1.6rem}
+.eq{display:flex;gap:3px;align-items:flex-end;height:1.1rem}
+.eq i{width:3px;height:30%;background:var(--gold);border-radius:2px}
+.playing .eq i{animation:eq 1s ease-in-out infinite}
+.playing .eq i:nth-child(2){animation-delay:-.4s}.playing .eq i:nth-child(3){animation-delay:-.7s}.playing .eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+@media(prefers-reduced-motion:reduce){.playing .eq i{animation:none;height:70%}}
+.reciter{font:700 clamp(2.1rem,7vw,3.2rem)/1.35 var(--serif);margin:.7rem 0 .15rem;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.track{color:rgba(255,255,255,.78);margin:0 0 1.6rem;min-height:3.3em;overflow-wrap:anywhere}
+.transport{display:flex;justify-content:center;align-items:center;gap:1.3rem;direction:ltr;margin-bottom:1.6rem}
+.rb{width:3.3rem;height:3.3rem;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;transition:.15s}
+.rb:hover{background:rgba(255,255,255,.18)}
+.rb:active{transform:scale(.95)}
+.rb svg{width:1.4rem;height:1.4rem;fill:currentColor}
+.rb.main{width:5rem;height:5rem;background:var(--gold);color:var(--gold-ink);border-color:var(--gold);box-shadow:0 0 0 .6rem rgba(232,184,87,.16),0 8px 20px rgba(0,0,0,.3)}
+.rb.main:hover{filter:brightness(1.07)}
+.rb.main svg{width:2.1rem;height:2.1rem}
+.row{display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+.row label{min-width:4rem;color:rgba(255,255,255,.75)}
+input[type=range]{flex:1;accent-color:var(--gold);height:1.5rem}
+.vol{min-width:2.8rem;text-align:left;direction:ltr;color:rgba(255,255,255,.75)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.chip{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:2rem;padding:.4rem 1rem;font-size:.93rem}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.power{margin-inline-start:auto}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:.7rem;padding:.55rem 1.1rem}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.stage .btn{background:none;border-color:rgba(255,255,255,.3);color:#fff}
+.stage .btn:hover{background:rgba(255,255,255,.12)}
+.stage .btn.primary{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.stage .btn.danger{color:#ffc0b4}
+.msg{margin:1rem 0 0;padding:.7rem .9rem;border-radius:.7rem;background:rgba(0,0,0,.25);border-inline-start:4px solid var(--gold);font-size:.93rem}
+.msg.err{border-color:#ff9c8a}
+
+/* tabs + lists */
+.tabs{display:flex;gap:.3rem;background:var(--soft);padding:.3rem;border-radius:.9rem;margin-bottom:1rem}
+.tab{flex:1;border:0;background:none;border-radius:.65rem;padding:.5rem;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+input[type=search],input[type=text],input[type=password],select{width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg)}
+input[type=search]{margin-bottom:.7rem}
+ul.list{list-style:none;margin:0;padding:0;max-height:23rem;overflow:auto;border-radius:.7rem}
+ul.list li{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border:0}
+ul.list .pick{flex:1;text-align:start;background:none;border:0;padding:.65rem .6rem;border-radius:.5rem;overflow-wrap:anywhere}
+ul.list .pick:hover{background:var(--soft)}
+ul.list li.cur{background:linear-gradient(90deg,transparent,rgba(232,184,87,.14))}
+ul.list li.cur>.pick{color:var(--brass);font-weight:600}
+ul.list li.cur>.pick::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--brass);margin-inline-end:.55rem}
+ul.list ul.sub{list-style:none;margin:0 0 .5rem;padding:0 1.2rem;width:100%}
+ul.list ul.sub li{border:0;background:none}
+ul.list .sub .pick{color:var(--muted);font-size:.92rem}
+ul.list .sub li.cur>.pick{color:var(--brass)}
+.x{background:none;border:0;color:var(--muted);padding:.4rem .7rem;border-radius:.5rem;font-size:.9rem}
+.x:hover{color:var(--danger);background:var(--soft)}
+.empty{color:var(--muted);margin:.4rem .3rem}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 .8rem}
+form.add{display:grid;gap:.6rem;margin-top:1rem;padding-top:1rem;border-top:1px dashed var(--line)}
+
+#login{min-height:100vh;display:grid;place-items:center;padding:1.25rem}
+#login form{width:min(22rem,100%);background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:2rem 1.75rem;display:grid;gap:1rem;box-shadow:var(--shadow);text-align:center}
+#login svg{width:2.6rem;height:2.6rem;color:var(--brass);margin:0 auto}
+#login h1{margin:0;font:700 2rem var(--serif)}
+.soon{display:grid;justify-items:center;gap:.35rem;text-align:center;padding:1.6rem 1rem;border:1px dashed var(--line);border-radius:.9rem;background:var(--soft)}
+.soon svg{width:2.2rem;height:2.2rem;color:var(--brass)}
+.soon strong{font:700 1.6rem var(--serif);letter-spacing:.02em}
+.soon span{font-size:1.05rem;color:var(--muted)}
+.soon .hint{margin:.6rem 0 0}
+#toast{position:fixed;inset-inline:1rem;bottom:1rem;margin:auto;max-width:24rem;background:var(--ink);color:var(--bg);padding:.75rem 1rem;border-radius:.8rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5 14.6 6l5-.9-.9 5L23 12l-4.3 1.9.9 5-5-.9L12 22.5 9.4 18l-5 .9.9-5L1 12l4.3-1.9-.9-5 5 .9z"/></symbol></svg>
+
+<div id="login" class="hidden">
+  <form id="loginForm">
+    <svg aria-hidden="true"><use href="#star"/></svg>
+    <h1>إذاعة القرآن</h1>
+    <input type="password" id="pw" placeholder="كلمة السر" autocomplete="current-password" required aria-label="كلمة السر">
+    <button class="btn primary" type="submit">دخول</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <svg aria-hidden="true"><use href="#star"/></svg>
+    <h1 id="botName">إذاعة القرآن</h1>
+    <span class="dot" id="dot" title="حالة البث"></span>
+    <button class="link" id="logout">خروج</button>
+  </header>
+  <main>
+    <div class="stack">
+      <section class="stage" id="stage">
+        <div class="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="statusText"></span></div>
+        <h2 class="reciter" id="reciterName">—</h2>
+        <p class="track" id="trackTitle"></p>
+        <div class="transport">
+          <button class="rb" id="bPrev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+          <button class="rb main" id="bPlay" aria-label="تشغيل / إيقاف مؤقت"><svg viewBox="0 0 24 24" id="playIcon"></svg></button>
+          <button class="rb" id="bNext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM14.5 12 6 18V6z"/></svg></button>
+        </div>
+        <div class="row"><label for="vol">الصوت</label><input type="range" id="vol" min="0" max="100"><span class="vol" id="volText"></span></div>
+        <div class="opts">
+          <button class="chip" id="tShuffle" aria-pressed="false">ترتيب عشوائي</button>
+          <button class="chip" id="tCycle" aria-pressed="false">القارئ التالي تلقائيًا</button>
+          <button class="btn power" id="bPower"></button>
+        </div>
+        <p class="msg hidden" id="notice"></p>
+        <p class="msg err hidden" id="err"></p>
+      </section>
+
+      <section>
+        <h2>الروم الصوتي</h2>
+        <div class="stack" style="gap:.9rem">
+          <select id="channel" aria-label="الروم الصوتي"></select>
+          <div class="opts"><button class="btn primary" id="saveChannel">نقل البوت للروم ده</button><button class="btn" id="bReconnect">إعادة الاتصال</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section>
+        <h2>المصدر</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="radio">إذاعات</button>
+          <button class="tab" role="tab" data-tab="quran">قرّاء</button>
+          <button class="tab" role="tab" data-tab="youtube">يوتيوب</button>
+        </div>
+        <div id="p-radio">
+          <input type="search" id="fRadio" placeholder="ابحث عن إذاعة" aria-label="ابحث عن إذاعة">
+          <ul class="list" id="radios"></ul>
+        </div>
+        <div id="p-quran" class="hidden">
+          <input type="search" id="fQuran" placeholder="ابحث عن قارئ" aria-label="ابحث عن قارئ">
+          <ul class="list" id="quranList"></ul>
+        </div>
+        <div id="p-youtube" class="hidden">
+          <div class="soon">
+            <svg aria-hidden="true"><use href="#star"/></svg>
+            <strong>Coming Soon</strong>
+            <span>قريبًا</span>
+            <p class="hint">مصدر يوتيوب هيتضاف في تحديث جاي. دلوقتي استخدم الإذاعات والقرّاء.</p>
+          </div>
+        </div>
+      </section>
+      <section id="queueSec">
+        <h2>القائمة الحالية</h2>
+        <ul class="list" id="queue"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+const FONT_URL = 'https:' + '/'.repeat(2) + 'fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;500;600&display=swap';
+document.head.append(Object.assign(document.createElement('link'), {rel:'stylesheet', href:FONT_URL}));
+const $ = id => document.getElementById(id);
+const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const ICON_PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+const STATUS = {playing:'شغّال الآن', paused:'متوقف مؤقتًا', loading:'بيجهّز المقطع…', connecting:'بيتصل بالروم…', stopped:'الإذاعة متوقفة'};
+let S = null, qv = -1, dragging = false, timer = null, toastT = null;
+let CAT = null, CATERR = '', loadingCat = false, tab = null, openRec = null, listKey = '';
+
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) e.setAttribute(k, v);
+  e.append(...kids); return e;
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3800);
+}
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  const r = await fetch('/api/' + path, opt);
+  if (r.status === 401 && path !== 'login'){ showLogin(); throw new Error('login'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'حصل خطأ');
+  return data;
+}
+async function act(name, body){
+  try { S = Object.assign(S || {}, await api(name, body || {})); render(); refresh(); return true; }
+  catch(e){ if (e.message !== 'login') toast(e.message); return false; }
+}
+
+function showLogin(){ clearInterval(timer); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pw').focus(); }
+function showApp(){
+  CAT = null; CATERR = ''; tab = null; listKey = ''; openRec = null;
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  refresh(); clearInterval(timer); timer = setInterval(refresh, 2500);
+}
+
+async function refresh(){
+  try {
+    const d = await api('state?qv=' + qv);
+    if (d.queue) qv = d.queue_version; else d.queue = S && S.queue;
+    S = d; render();
+  } catch(e){ if (e.message !== 'login') $('dot').classList.remove('on'); }
+}
+
+function setMsg(id, text){ const n = $(id); n.textContent = text || ''; n.classList.toggle('hidden', !text); }
+
+function render(){
+  if (!S) return;
+  const on = ['playing','paused','loading'].includes(S.status);
+  $('dot').classList.toggle('on', on);
+  $('botName').textContent = S.bot || 'إذاعة القرآن';
+  $('stage').classList.toggle('playing', S.status === 'playing');
+  $('statusText').textContent = STATUS[S.status] + (S.channel_name ? ' — ' + S.channel_name : '');
+  const cur = S.current;
+  $('reciterName').textContent = cur ? cur.reciter : '—';
+  $('trackTitle').textContent = cur ? cur.title : (S.status === 'stopped' ? 'دوس "تشغيل الإذاعة" عشان تبدأ' : '');
+  $('playIcon').innerHTML = S.status === 'playing' ? ICON_PAUSE : ICON_PLAY;
+  if (!dragging){ $('vol').value = S.volume; $('volText').textContent = S.volume + '%'; }
+  $('tShuffle').setAttribute('aria-pressed', S.shuffle);
+  $('tCycle').setAttribute('aria-pressed', S.cycle);
+  $('tCycle').classList.toggle('hidden', S.source !== 'youtube');
+  $('tShuffle').classList.toggle('hidden', S.source === 'radio');
+  $('queueSec').classList.toggle('hidden', S.source === 'radio');
+  const stopped = S.status === 'stopped';
+  $('bPower').textContent = stopped ? 'تشغيل الإذاعة' : 'إيقاف الإذاعة';
+  $('bPower').className = 'btn power ' + (stopped ? 'primary' : 'danger');
+  setMsg('err', S.error); setMsg('notice', S.notice);
+
+  const sel = $('channel');
+  if (document.activeElement !== sel){
+    sel.replaceChildren(...S.channels.map(c => {
+      const o = el('option', {value:c.id}, (c.stage ? 'Stage: ' : 'صوتي: ') + c.name);
+      if (c.id === S.channel_id) o.selected = true; return o;
+    }));
+  }
+  if (!tab) setTab(S.source);
+  renderLists();
+  renderQueue();
+}
+
+async function loadCatalog(){
+  if (loadingCat) return;
+  loadingCat = true; CATERR = ''; listKey = ''; renderLists();
+  try { CAT = await api('catalog'); }
+  catch(e){ if (e.message === 'login') return; CATERR = e.message; }
+  finally { loadingCat = false; }
+  listKey = ''; renderLists();
+}
+const norm = t => (t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+function emptyLi(msg, retry){
+  const li = el('li', {}, el('p', {class:'empty'}, msg));
+  if (retry){ const b = el('button', {class:'btn'}, 'إعادة المحاولة'); b.onclick = loadCatalog; li.append(b); }
+  return li;
+}
+function setTab(name){
+  tab = name; listKey = '';
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
+  for (const n of ['radio','quran','youtube']) $('p-' + n).classList.toggle('hidden', n !== name);
+  if (name !== 'youtube' && !CAT && !CATERR) loadCatalog();
+  if (S) renderLists();
+}
+function renderLists(){
+  if (!S || !tab) return;
+  const key = [tab, S.source, S.radio_id, S.quran_reciter, S.quran_moshaf, S.reciter_idx, !!CAT, CATERR, loadingCat, openRec,
+               $('fRadio').value, $('fQuran').value, S.reciters.map(r => r.name).join('|')].join('~');
+  if (key === listKey) return;
+  listKey = key;
+  if (tab === 'radio') renderRadios(); else if (tab === 'quran') renderQuran(); else renderYoutube();
+}
+const catMsg = ul => ul.replaceChildren(emptyLi(CATERR || 'بيحمّل القائمة…', !!CATERR && !loadingCat));
+function renderRadios(){
+  const ul = $('radios');
+  if (!CAT) return catMsg(ul);
+  const q = norm($('fRadio').value);
+  const items = CAT.radios.filter(r => norm(r.name).includes(q));
+  ul.replaceChildren(...(items.length ? items.map(r => {
+    const li = el('li', S.source === 'radio' && S.radio_id === r.id ? {class:'cur'} : {});
+    const b = el('button', {class:'pick'}, r.name); b.onclick = () => act('radio', {id:r.id});
+    li.append(b); return li;
+  }) : [emptyLi('مفيش نتائج')]));
+}
+function renderQuran(){
+  const ul = $('quranList');
+  if (!CAT) return catMsg(ul);
+  const q = norm($('fQuran').value);
+  const items = CAT.reciters.filter(r => norm(r.name).includes(q));
+  ul.replaceChildren(...(items.length ? items.map(r => {
+    const isCur = S.source === 'quran' && S.quran_reciter === r.id;
+    const li = el('li', isCur ? {class:'cur'} : {});
+    const b = el('button', {class:'pick'}, r.name + (r.moshaf.length > 1 ? '  ▾' : ''));
+    b.onclick = () => {
+      if (r.moshaf.length === 1) act('quran', {reciter:r.id, moshaf:r.moshaf[0].id});
+      else { openRec = openRec === r.id ? null : r.id; renderLists(); }
+    };
+    li.append(b);
+    if (r.moshaf.length > 1 && openRec === r.id){
+      li.append(el('ul', {class:'sub'}, ...r.moshaf.map(m => {
+        const mi = el('li', isCur && S.quran_moshaf === m.id ? {class:'cur'} : {});
+        const mb = el('button', {class:'pick'}, m.name + ' (' + m.count + ' سورة)');
+        mb.onclick = () => act('quran', {reciter:r.id, moshaf:m.id});
+        mi.append(mb); return mi;
+      })));
+    }
+    return li;
+  }) : [emptyLi('مفيش نتائج')]));
+}
+function renderYoutube(){}
+
+function renderQueue(){
+  const q = S.queue || [], curIdx = S.pos - 1, ul = $('queue');
+  const key = qv + ':' + curIdx;
+  if (ul.dataset.key === key) return;
+  ul.dataset.key = key;
+  if (!q.length){ ul.replaceChildren(emptyLi('القائمة هتظهر أول ما البوت يحمّلها.')); return; }
+  ul.replaceChildren(...q.map((t, i) => {
+    const li = el('li', i === curIdx ? {class:'cur'} : {});
+    const b = el('button', {class:'pick'}, t); b.onclick = () => act('jump', {index:i});
+    li.append(b); return li;
+  }));
+  const c = ul.querySelector('.cur'); if (c) c.scrollIntoView({block:'nearest'});
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('login', {password:$('pw').value}); $('pw').value = ''; showApp(); }
+  catch(err){ toast(err.message); }
+};
+$('logout').onclick = async () => { await api('logout', {}).catch(()=>{}); showLogin(); };
+$('bPlay').onclick = () => act(S.status === 'playing' ? 'pause' : S.status === 'paused' ? 'resume' : 'start');
+$('bNext').onclick = () => act('skip');
+$('bPrev').onclick = () => act('prev');
+$('bPower').onclick = () => act(S.status === 'stopped' ? 'start' : 'stop');
+$('tShuffle').onclick = () => act('toggle', {key:'shuffle'});
+$('tCycle').onclick = () => act('toggle', {key:'cycle'});
+$('bReconnect').onclick = () => act('reconnect');
+$('saveChannel').onclick = () => act('channel', {id:$('channel').value});
+$('vol').oninput = e => { dragging = true; $('volText').textContent = e.target.value + '%'; };
+$('vol').onchange = e => { act('volume', {value:+e.target.value}).then(() => dragging = false); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
+$('fRadio').oninput = () => renderLists();
+$('fQuran').oninput = () => renderLists();
+
+api('state?qv=-1').then(d => { S = d; qv = d.queue_version; showApp(); }).catch(() => showLogin());
+</script>
+</body>
+</html>

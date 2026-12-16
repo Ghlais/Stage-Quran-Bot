@@ -1,0 +1,3 @@
+discord.py[voice]>=2.7.1
+python-dotenv>=1.0
+# imageio-ffmpeg  (حجمه 68MB. شيل علامة # بس لو الاستضافة مفيهاش FFmpeg ومعاك مساحة فاضية)

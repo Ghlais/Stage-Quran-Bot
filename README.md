@@ -71,7 +71,7 @@
 قم بتنزيل المشروع أو استنساخه ثم افتح مجلد المشروع:
 
 ```bash
-git clone https://github.com/
+git clone https://github.com/Ghlais/Stage-Quran-Bot.git
 cd stage-quran-bot
 ```
 
